@@ -38,8 +38,8 @@ def render_final_board_page(app_state: AppState):
     # Build side-by-side grid
     column_headers = [
         "Hearing", "Part Heard", "313", "Argument", "Judgement",
-        "[Spacer]", "[Spacer]", "M.A.", "D.V.", "R.C.C.", "(RCC Span)",
-        "S.C.C.", "(SCC Span)", "N.B.W. / B.W."
+        "[Spacer]", "[Spacer]", "M.A.", "D.V.", "R.C.C.", "R.C.C. (Col 2)",
+        "S.C.C.", "S.C.C. (Col 2)", "N.B.W. / B.W."
     ]
 
     col_map = {
@@ -50,8 +50,6 @@ def render_final_board_page(app_state: AppState):
     col_lists = {i: [] for i in range(14)}
     col_lists[5] = ["-"]
     col_lists[6] = ["-"]
-    col_lists[10] = ["(Span J-K)"]
-    col_lists[12] = ["(Span L-M)"]
 
     unready_sections = {"M.A.", "D.V.", "R.C.C.", "S.C.C.", "N.B.W. / B.W.", "N.B.W./B.W."}
     for sec in sections:
@@ -70,7 +68,7 @@ def render_final_board_page(app_state: AppState):
         row_dict = {}
         for c_idx, header in enumerate(column_headers):
             cases_in_col = col_lists[c_idx]
-            if c_idx in [5, 6, 10, 12]:
+            if c_idx in [5, 6]:
                 val = cases_in_col[0] if cases_in_col else ""
             else:
                 val = cases_in_col[r] if r < len(cases_in_col) else ""

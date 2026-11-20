@@ -128,9 +128,9 @@ class FinalBoardODSRenderer:
             "N.B.W. / B.W.": 13,
             "N.B.W./B.W.": 13
         }
-        span_map = {9: 2, 11: 2}
         
-        case_lists = {idx: [] for idx in col_map.values()}
+        # All columns from 0 to 13
+        case_lists = {idx: [] for idx in range(14)}
         
         unready_sections = {"M.A.", "D.V.", "R.C.C.", "S.C.C.", "N.B.W. / B.W.", "N.B.W./B.W."}
         for sec in self.board.sections:
@@ -147,23 +147,16 @@ class FinalBoardODSRenderer:
         
         for r_idx in range(max_rows):
             tr = TableRow()
-            c_idx = 0
-            while c_idx < 14:
-                if c_idx in case_lists:
+            for c_idx in range(14):
+                # Columns 5 and 6 are spacers without standard cell borders/styles
+                if c_idx in (5, 6):
+                    tr.addElement(TableCell())
+                else:
                     text = case_lists[c_idx][r_idx] if r_idx < len(case_lists[c_idx]) else ""
                     tc = TableCell(stylename=self.styles["StdText"], valuetype="string")
-                    span = span_map.get(c_idx, 1)
-                    if span > 1:
-                        tc.setAttribute("numbercolumnsspanned", str(span))
                     if text:
                         tc.addElement(P(text=text))
                     tr.addElement(tc)
-                    for _ in range(span - 1):
-                        tr.addElement(CoveredTableCell())
-                    c_idx += span
-                else:
-                    tr.addElement(TableCell())
-                    c_idx += 1
             table.addElement(tr)
             
         doc.spreadsheet.addElement(table)
