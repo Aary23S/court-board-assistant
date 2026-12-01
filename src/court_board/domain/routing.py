@@ -13,7 +13,7 @@ class BoardDestination(BaseModel):
 class BoardRoutingResult(BaseModel):
     source_case: CaseRecord
     source_row_index: int
-    canonical_stage: str
+    canonical_stage: Optional[str] = None
     readiness_status: Optional[str]
     case_prefix: str
     destinations: List[BoardDestination] = []

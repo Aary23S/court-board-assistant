@@ -42,7 +42,7 @@ def test_1_and_2_evidence_part_heard_routes_to_part_heard(routing_engine, stage_
     assert result.destinations[0].section_name != "Hearing"
 
 def test_3_rcc_nbw_unready(routing_engine):
-    # TEST 3: R.C.C. + N.B.W._Unready -> R.C.C., S.C.C., N.B.W. / B.W.
+    # TEST 3: R.C.C. + N.B.W._Unready -> R.C.C., N.B.W. / B.W.
     case = CaseRecord(
         source_row_index=1,
         cases="R.C.C./300258/1996",
@@ -52,10 +52,10 @@ def test_3_rcc_nbw_unready(routing_engine):
     result = routing_engine.route(case, "N.B.W._Unready")
     assert result.routing_status == "ROUTED"
     sections = {d.section_name for d in result.destinations}
-    assert sections == {"R.C.C.", "S.C.C.", "N.B.W. / B.W."}
+    assert sections == {"R.C.C.", "N.B.W. / B.W."}
 
 def test_4_scc_nbw_unready(routing_engine):
-    # TEST 4: S.C.C. + N.B.W._Unready -> R.C.C., S.C.C., N.B.W. / B.W.
+    # TEST 4: S.C.C. + N.B.W._Unready -> S.C.C., N.B.W. / B.W.
     case = CaseRecord(
         source_row_index=1,
         cases="S.C.C./100/2020",
@@ -65,10 +65,10 @@ def test_4_scc_nbw_unready(routing_engine):
     result = routing_engine.route(case, "N.B.W._Unready")
     assert result.routing_status == "ROUTED"
     sections = {d.section_name for d in result.destinations}
-    assert sections == {"R.C.C.", "S.C.C.", "N.B.W. / B.W."}
+    assert sections == {"S.C.C.", "N.B.W. / B.W."}
 
 def test_5_rcc_normal_unready(routing_engine):
-    # TEST 5: R.C.C. + normal Unready stage -> R.C.C., S.C.C.
+    # TEST 5: R.C.C. + normal Unready stage -> R.C.C.
     case = CaseRecord(
         source_row_index=1,
         cases="R.C.C./100/2020",
@@ -78,10 +78,10 @@ def test_5_rcc_normal_unready(routing_engine):
     result = routing_engine.route(case, "Dismissal Order")
     assert result.routing_status == "ROUTED"
     sections = {d.section_name for d in result.destinations}
-    assert sections == {"R.C.C.", "S.C.C."}
+    assert sections == {"R.C.C."}
 
 def test_6_scc_normal_unready(routing_engine):
-    # TEST 6: S.C.C. + normal Unready stage -> R.C.C., S.C.C.
+    # TEST 6: S.C.C. + normal Unready stage -> S.C.C.
     case = CaseRecord(
         source_row_index=1,
         cases="S.C.C./100/2020",
@@ -91,7 +91,7 @@ def test_6_scc_normal_unready(routing_engine):
     result = routing_engine.route(case, "Dismissal Order")
     assert result.routing_status == "ROUTED"
     sections = {d.section_name for d in result.destinations}
-    assert sections == {"R.C.C.", "S.C.C."}
+    assert sections == {"S.C.C."}
 
 def test_7_8_9_10_renderer_sections_and_merged_structure(tmp_path, routing_engine):
     # TEST 7-10: Final renderer physical structure, sections, RCC/SCC merged structure, NBW/BW section
@@ -153,13 +153,13 @@ def test_11_93_destinations_result_in_93_final_board_entries(routing_engine):
         routing_results.append(res)
         
     total_destinations = sum(len(r.destinations) for r in routing_results if r.routing_status == "ROUTED")
-    assert total_destinations == 93
+    assert total_destinations == 75
     
     assembler = FinalBoardAssembler(routing_engine.template)
     board = assembler.assemble(routing_results, board_date="01.07.2026")
     
     total_entries = sum(len(sec.entries) for sec in board.sections)
-    assert total_entries == 93
+    assert total_entries == 75
 
 def test_12_source_file_remains_unchanged(real_sample_path):
     # TEST 12: Source file hash before and after processing remains identical

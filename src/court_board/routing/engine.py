@@ -183,12 +183,12 @@ class RoutingEngine:
                 else:
                     routing_desc = "Unready PWDVA Appln. case routed to D.V."
             elif prefix in ["R.C.C.", "S.C.C."]:
-                target_sections.extend(["R.C.C.", "S.C.C."])
+                target_sections.append(prefix)
                 if is_warrant:
                     target_sections.append("N.B.W. / B.W.")
-                    routing_desc = f"Unready {prefix} N.B.W./B.W. case routed to R.C.C., S.C.C., and N.B.W./B.W."
+                    routing_desc = f"Unready {prefix} N.B.W./B.W. case routed to {prefix} and N.B.W./B.W."
                 else:
-                    routing_desc = f"Unready {prefix} case routed to R.C.C. and S.C.C."
+                    routing_desc = f"Unready {prefix} case routed to {prefix}"
             
             # Look up each destination
             final_dests = []

@@ -80,22 +80,22 @@ def test_unready_routing_rcc(mock_engine):
     case = CaseRecord(source_row_index=1, cases="R.C.C./1/2026", next_purpose="Dismissal Order", ready_unready_stayed="Unready")
     result = mock_engine.route(case, "Dismissal Order")
     assert result.routing_status == "ROUTED"
-    assert len(result.destinations) == 2
-    assert {d.section_name for d in result.destinations} == {"R.C.C.", "S.C.C."}
+    assert len(result.destinations) == 1
+    assert {d.section_name for d in result.destinations} == {"R.C.C."}
 
 def test_unready_routing_scc(mock_engine):
     case = CaseRecord(source_row_index=1, cases="S.C.C./1/2026", next_purpose="Dismissal Order", ready_unready_stayed="Unready")
     result = mock_engine.route(case, "Dismissal Order")
     assert result.routing_status == "ROUTED"
-    assert len(result.destinations) == 2
-    assert {d.section_name for d in result.destinations} == {"R.C.C.", "S.C.C."}
+    assert len(result.destinations) == 1
+    assert {d.section_name for d in result.destinations} == {"S.C.C."}
 
 def test_unready_routing_rcc_nbw(mock_engine):
     case = CaseRecord(source_row_index=1, cases="R.C.C./1/2026", next_purpose="N.B.W._Unready", ready_unready_stayed="Unready")
     result = mock_engine.route(case, "N.B.W._Unready")
     assert result.routing_status == "ROUTED"
-    assert len(result.destinations) == 3
-    assert {d.section_name for d in result.destinations} == {"R.C.C.", "S.C.C.", "N.B.W. / B.W."}
+    assert len(result.destinations) == 2
+    assert {d.section_name for d in result.destinations} == {"R.C.C.", "N.B.W. / B.W."}
 
 def test_unready_routing_ma_nbw(mock_engine):
     case = CaseRecord(source_row_index=1, cases="Cri.M.A./1/2026", next_purpose="N.B.W._Unready", ready_unready_stayed="Unready")
@@ -115,12 +115,12 @@ def test_unready_routing_scc_nbw(mock_engine):
     case = CaseRecord(source_row_index=1, cases="S.C.C./1/2026", next_purpose="N.B.W._Unready", ready_unready_stayed="Unready")
     result = mock_engine.route(case, "N.B.W._Unready")
     assert result.routing_status == "ROUTED"
-    assert len(result.destinations) == 3
-    assert {d.section_name for d in result.destinations} == {"R.C.C.", "S.C.C.", "N.B.W. / B.W."}
+    assert len(result.destinations) == 2
+    assert {d.section_name for d in result.destinations} == {"S.C.C.", "N.B.W. / B.W."}
     
     # Assert section-level placement works correctly: rcc and scc should have row_id=None
-    rcc_dest = next(d for d in result.destinations if d.section_name == "R.C.C.")
-    assert rcc_dest.row_id is None
+    scc_dest = next(d for d in result.destinations if d.section_name == "S.C.C.")
+    assert scc_dest.row_id is None
     nbw_dest = next(d for d in result.destinations if d.section_name == "N.B.W. / B.W.")
     assert nbw_dest.row_id == "nbw1"
 
@@ -128,15 +128,21 @@ def test_unready_routing_rcc_bw(mock_engine):
     case = CaseRecord(source_row_index=1, cases="R.C.C./1/2026", next_purpose="B.W._Unready", ready_unready_stayed="Unready")
     result = mock_engine.route(case, "B.W._Unready")
     assert result.routing_status == "ROUTED"
-    assert len(result.destinations) == 3
-    assert {d.section_name for d in result.destinations} == {"R.C.C.", "S.C.C.", "N.B.W. / B.W."}
+    assert len(result.destinations) == 2
+    assert {d.section_name for d in result.destinations} == {"R.C.C.", "N.B.W. / B.W."}
 
 def test_unready_routing_scc_bw(mock_engine):
     case = CaseRecord(source_row_index=1, cases="S.C.C./1/2026", next_purpose="B.W._Unready", ready_unready_stayed="Unready")
     result = mock_engine.route(case, "B.W._Unready")
     assert result.routing_status == "ROUTED"
-    assert len(result.destinations) == 3
-    assert {d.section_name for d in result.destinations} == {"R.C.C.", "S.C.C.", "N.B.W. / B.W."}
+    assert len(result.destinations) == 2
+    assert {d.section_name for d in result.destinations} == {"S.C.C.", "N.B.W. / B.W."}
+
+def test_none_canonical_stage_invalid_input(mock_engine):
+    case = CaseRecord(source_row_index=1, cases="S.C.C./1/2026", next_purpose="UnknownStage", ready_unready_stayed="Unready")
+    result = mock_engine.route(case, None)
+    assert result.routing_status == "INVALID_INPUT"
+    assert result.canonical_stage is None
 
 def test_stayed_is_unresolved(mock_engine):
     case = CaseRecord(source_row_index=1, cases="Cri.M.A./1/2026", next_purpose="Evidence", ready_unready_stayed="Stayed")
